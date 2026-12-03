@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Text2Listen — Paste text</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #f4f6fb; color: #172033; font-family: system-ui, Arial, sans-serif; }
+    .site-header { padding: 16px 5%; background: #111827; color: #fff; font-size: 20px; font-weight: 750; }
+    .site-header span { color: #a5a0ff; }
+    main { width: min(92%, 700px); margin: 42px auto; }
+    h1 { margin: 0 0 20px; font-size: 28px; }
+    .panel { padding: 24px; background: #fff; border: 1px solid #e8ebf2; border-radius: 14px; }
+    label { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 650; }
+    input, textarea { display: block; width: 100%; padding: 14px; border: 1px solid #dce1eb; border-radius: 9px; color: #172033; background: #fff; font: inherit; outline: none; }
+    input { margin-bottom: 16px; }
+    textarea { min-height: 310px; resize: vertical; line-height: 1.7; }
+    input:focus, textarea:focus { border-color: #6258e8; box-shadow: 0 0 0 3px #6258e81f; }
+    .form-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 11px 0 18px; color: #667085; font-size: 12px; }
+    button { cursor: pointer; }
+    .clear { border: 0; padding: 5px 0; color: #c24141; background: none; font-weight: 650; }
+    .primary { width: 100%; min-height: 49px; padding: 13px 18px; border: 0; border-radius: 9px; background: #6258e8; color: #fff; font-weight: 750; font-size: 15px; }
+    .primary:hover { background: #5146d5; }
+    .primary:disabled { cursor: wait; opacity: .7; }
+    .error { min-height: 18px; margin: 10px 0 0; color: #b42318; font-size: 13px; }
+    @media (max-width: 520px) { main { margin: 28px auto; } .panel { padding: 18px; } textarea { min-height: 260px; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">Text<span>2Listen</span></header>
+  <main>
+    <h1>Paste your text</h1>
+    <section class="panel">
+      <form id="textForm" action="/api/articles" method="post" accept-charset="UTF-8">
+        <label for="storyTitle">Title (optional)</label>
+        <input id="storyTitle" name="title" type="text" maxlength="120" placeholder="Title" autocomplete="off">
+
+        <label for="storyText">Text</label>
+        <textarea id="storyText" name="text" required maxlength="220000" placeholder="Paste your text here…"></textarea>
+
+        <div class="form-bottom">
+          <span id="wordCount">0 words</span>
+          <button class="clear" id="clearButton" type="button">Clear</button>
+        </div>
+
+        <button class="primary" id="continueButton" type="submit">Continue →</button>
+        <p class="error" id="errorMessage" role="alert" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+    const form = document.getElementById("textForm");
+    const textInput = document.getElementById("storyText");
+    const titleInput = document.getElementById("storyTitle");
+    const wordCount = document.getElementById("wordCount");
+    const errorMessage = document.getElementById("errorMessage");
+    const continueButton = document.getElementById("continueButton");
+
+    function updateWordCount() {
+      const value = textInput.value.trim();
+      const count = value ? value.split(/\s+/u).length : 0;
+      wordCount.textContent = `${count.toLocaleString()} ${count === 1 ? "word" : "words"}`;
+    }
+
+    textInput.addEventListener("input", updateWordCount);
+    document.getElementById("clearButton").addEventListener("click", () => {
+      textInput.value = "";
+      titleInput.value = "";
+      errorMessage.textContent = "";
+      updateWordCount();
+      textInput.focus();
+    });
+
+    form.addEventListener("submit", (event) => {
+      errorMessage.textContent = "";
+      if (!textInput.value.trim()) {
+        event.preventDefault();
+        errorMessage.textContent = "Paste some text first.";
+        textInput.focus();
+        return;
+      }
+      continueButton.disabled = true;
+      continueButton.textContent = "Preparing…";
+    });
+
+    updateWordCount();
+  </script>
+</body>
+</html>
