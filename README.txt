@@ -26,9 +26,9 @@ package.json
 public/index.html
 public/paste.html
 netlify/functions/articles.mjs
-netlify/functions/article-core.mjs
-netlify/functions/article-render.mjs
 netlify/functions/cleanup.mjs
+netlify/lib/article-core.mjs
+netlify/lib/article-render.mjs
 scripts/build-check.mjs
 
 STEP 1 — DOWNLOAD AND EXTRACT
