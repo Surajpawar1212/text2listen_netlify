@@ -1,6 +1,7 @@
 import { getStore } from '@netlify/blobs'
 
-export const STORE_NAME = 'articles'
+// Same store the earlier version of the site used, so links it created keep working.
+export const STORE_NAME = 'text2listen-articles'
 export const TTL_MS = 24 * 60 * 60 * 1000
 export const MAX_TITLE_LENGTH = 200
 export const MAX_TEXT_LENGTH = 200_000
@@ -31,12 +32,15 @@ export const LANGUAGES = {
 }
 
 const ID_PATTERN = /^[A-Za-z0-9_-]{22}$/
+// IDs created by the earlier version of the site were UUIDs.
+const LEGACY_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 // Strong consistency so the article is readable immediately after the
 // redirect that follows saving it.
 export const articleStore = () => getStore({ name: STORE_NAME, consistency: 'strong' })
 
-export const isValidId = (id) => typeof id === 'string' && ID_PATTERN.test(id)
+export const isValidId = (id) =>
+  typeof id === 'string' && (ID_PATTERN.test(id) || LEGACY_ID_PATTERN.test(id))
 
 export const createId = () => {
   const bytes = new Uint8Array(16)
@@ -83,7 +87,9 @@ export async function loadArticle(id) {
   const article = await articleStore().get(id, { type: 'json' })
   if (!article) return { status: 'missing' }
   if (isExpired(article)) return { status: 'expired' }
-  return { status: 'ok', article }
+  // Older records have no language; fall back to English.
+  const lang = Object.hasOwn(LANGUAGES, article.lang) ? article.lang : 'en'
+  return { status: 'ok', article: { ...article, title: article.title || 'Article', lang } }
 }
 
 export class ValidationError extends Error {}
