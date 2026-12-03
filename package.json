@@ -1,0 +1,15 @@
+{
+  "name": "text2listen-netlify",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build-check.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}
